@@ -839,6 +839,11 @@ img:hover{transform:scale(1.04)}
     return nyers.map(normalizeKepUrl).filter(Boolean);
   }
 
+  // A termekadat mindig sima szovegkent kerul a lapra.
+  function szovegkent(ertek) {
+    return String(ertek).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
   // Ures ar -> "—", nem szamszeru ertek -> valtozatlanul, szam -> szorozva + " Ft"
   function formatAr(nyersAr, szorzo) {
     const szoveg = String(nyersAr ?? "").trim();
@@ -858,8 +863,8 @@ img:hover{transform:scale(1.04)}
       .filter(sor => sor.meret !== "")
       .map(sor => `
             <tr class="ar-tablazat-sor">
-              <td class="ar-tablazat-meret">${sor.meret} cm</td>
-              <td class="ar-tablazat-ar">${formatAr(sor.ar, szorzo)}</td>
+              <td class="ar-tablazat-meret">${szovegkent(sor.meret)} cm</td>
+              <td class="ar-tablazat-ar">${szovegkent(formatAr(sor.ar, szorzo))}</td>
             </tr>`)
       .join("");
     return sorok || `<tr class="ar-tablazat-haures-sor"><td colspan="2" class="ar-tablazat-haures-adat">Nincs adat</td></tr>`;
@@ -913,25 +918,25 @@ img:hover{transform:scale(1.04)}
         // A kartyan tovabbra is CSAK a fo kep latszik; a galeria a popupban van.
         const foKep = kepLista(itemData)[0] || "";
         div.innerHTML = `
-            ${foKep ? `<img src="${foKep}" loading="lazy" sizes="(max-width: 1186px) 100vw, 1186px" class="item-image" alt="${itemData.title}"/>` : ""}
-            <h3 class="item-title">${itemData.title || "Névtelen elem"}</h3>
-            <p class="item-latin">${itemData.latin || ""}</p>
-            <p class="item-text description">${itemData.description || ""}</p>
+            ${foKep ? `<img src="${szovegkent(foKep)}" loading="lazy" sizes="(max-width: 1186px) 100vw, 1186px" class="item-image" alt="${szovegkent(itemData.title)}"/>` : ""}
+            <h3 class="item-title">${szovegkent(itemData.title || "Névtelen elem")}</h3>
+            <p class="item-latin">${szovegkent(itemData.latin || "")}</p>
+            <p class="item-text description">${szovegkent(itemData.description || "")}</p>
 
-            <p class="item-text rendes-kategoriak"><strong>Kategória:</strong> ${itemData.selectedCategoryFromDropdown || ""}</p>
-            <p class="item-text categoriesquality">${itemData.categoriesquality || ""}</p>
-            <p class="item-text categorieslevel">${itemData.categorieslevel || ""}</p>
-            <p class="item-text categoriesnoves">${itemData.categoriesnoves || ""}</p>
+            <p class="item-text rendes-kategoriak"><strong>Kategória:</strong> ${szovegkent(itemData.selectedCategoryFromDropdown || "")}</p>
+            <p class="item-text categoriesquality">${szovegkent(itemData.categoriesquality || "")}</p>
+            <p class="item-text categorieslevel">${szovegkent(itemData.categorieslevel || "")}</p>
+            <p class="item-text categoriesnoves">${szovegkent(itemData.categoriesnoves || "")}</p>
             ${kontenerFelirat(itemData.categorieshakonteneres)
-             ? `<p class="item-text categorieshakonteneres" data-value="${kontenerLista(itemData.categorieshakonteneres).join(",")}">
-              Konténer méret: ${kontenerFelirat(itemData.categorieshakonteneres)}
+             ? `<p class="item-text categorieshakonteneres" data-value="${szovegkent(kontenerLista(itemData.categorieshakonteneres).join(","))}">
+              Konténer méret: ${szovegkent(kontenerFelirat(itemData.categorieshakonteneres))}
              </p>`
              : ""}
              <!-- MÓDOSÍTÁS 2: rejtett attributumok kinyerése és a data-value attribútumba is bekerül az érték, hogy később szűrni lehessen vele -->
-            <div class="item-text categorieshakonteneres2" style="display:none;">${itemData.categorieshakonteneres2 || ""}</div>
-            <div class="item-text categorieshanemkonteneres" style="display:none;">${itemData.categorieshanemkonteneres || ""}</div>
+            <div class="item-text categorieshakonteneres2" style="display:none;">${szovegkent(itemData.categorieshakonteneres2 || "")}</div>
+            <div class="item-text categorieshanemkonteneres" style="display:none;">${szovegkent(itemData.categorieshanemkonteneres || "")}</div>
 
-            <button class="details-btn" data-id="${itemData.ID}">Részletek</button>
+            <button class="details-btn" data-id="${szovegkent(itemData.ID)}">Részletek</button>
           `;
         container.appendChild(div);
         megjelenitett++;
@@ -1147,7 +1152,7 @@ img:hover{transform:scale(1.04)}
     
   if (e.target.classList.contains("details-btn")) {
     const id = e.target.getAttribute("data-id");
-    const card = document.querySelector(`.item-card[data-id="${id}"]`);
+    const card = document.querySelector(`.item-card[data-id="${CSS.escape(id)}"]`);
     //alert(card);
     if (!card) return;
 
@@ -1173,28 +1178,28 @@ img:hover{transform:scale(1.04)}
 
     const modalBody = document.getElementById("modal-body");
     modalBody.innerHTML = `
-        <h3 id="modal-nev"> ${itemData.title}</h3>
-        <h4><em><strong>Latin:</strong> ${itemData.latin || "Nincs"}</em></h4>
-        <p><strong>Röv. leir.:</strong> ${itemData.description || "Nincs"} </p>
-        <p><strong>Telj. leir.:</strong> ${itemData.descriptionall || "Nincs"} </p>
-        <p><strong>Egyedi kategória:</strong> ${itemData.category || "Nincs"}</p>
-        <p><strong>Kategória:</strong> ${itemData.selectedCategoryFromDropdown || "Nincs"}</p>
+        <h3 id="modal-nev"> ${szovegkent(itemData.title)}</h3>
+        <h4><em><strong>Latin:</strong> ${szovegkent(itemData.latin || "Nincs")}</em></h4>
+        <p><strong>Röv. leir.:</strong> ${szovegkent(itemData.description || "Nincs")} </p>
+        <p><strong>Telj. leir.:</strong> ${szovegkent(itemData.descriptionall || "Nincs")} </p>
+        <p><strong>Egyedi kategória:</strong> ${szovegkent(itemData.category || "Nincs")}</p>
+        <p><strong>Kategória:</strong> ${szovegkent(itemData.selectedCategoryFromDropdown || "Nincs")}</p>
   
-        <p><strong>Minőség:</strong> ${itemData.categoriesquality || "Nincs"}</p>
-        <p><strong>Levél:</strong> ${itemData.categorieslevel || "Nincs"}</p>
-        <p><strong>Növés:</strong> ${itemData.categoriesnoves || "Nincs"}</p>
+        <p><strong>Minőség:</strong> ${szovegkent(itemData.categoriesquality || "Nincs")}</p>
+        <p><strong>Levél:</strong> ${szovegkent(itemData.categorieslevel || "Nincs")}</p>
+        <p><strong>Növés:</strong> ${szovegkent(itemData.categoriesnoves || "Nincs")}</p>
 
          ${priceTable || ""}
 
          ${kontenerFelirat(itemData.categorieshakonteneres)
              ? `<p class="item-text categorieshakonteneres">
-              <strong>Konténer méret:</strong> ${kontenerFelirat(itemData.categorieshakonteneres)}
+              <strong>Konténer méret:</strong> ${szovegkent(kontenerFelirat(itemData.categorieshakonteneres))}
              </p>`
              : ""}
-        <p><strong>Típus:</strong> ${itemData.categorieshakonteneres2 || itemData.categorieshanemkonteneres || "Nincs"}</p>
-        <p><strong>Fényigény:</strong> ${itemData.itemlight || "Nincs"}</p>
-        <p><strong>Talajigény:</strong> ${itemData.itemground || "Nincs"}</p>
-        <p><strong>Felhasználás:</strong> ${itemData.itemusage || "Nincs"}</p>
+        <p><strong>Típus:</strong> ${szovegkent(itemData.categorieshakonteneres2 || itemData.categorieshanemkonteneres || "Nincs")}</p>
+        <p><strong>Fényigény:</strong> ${szovegkent(itemData.itemlight || "Nincs")}</p>
+        <p><strong>Talajigény:</strong> ${szovegkent(itemData.itemground || "Nincs")}</p>
+        <p><strong>Felhasználás:</strong> ${szovegkent(itemData.itemusage || "Nincs")}</p>
     `;
 
     //<p><strong>Méret:</strong> ${(itemData.itemsizes && itemData.itemsizes[0]) || "Nincs"}</p>
